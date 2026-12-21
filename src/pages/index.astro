@@ -1,3 +1,7 @@
+---
+import Cell from '../components/Cell.astro';
+---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -9,9 +13,56 @@
   </head>
   <body>
     <main>
-      <h1>Shamim Reza</h1>
-      <p>EEE graduate working on perovskite solar cells.</p>
-      <p><a href="https://github.com/rezas44">GitHub</a></p>
+      <div class="track">
+        <section class="intro">
+          <div>
+            <h1>Shamim Reza</h1>
+            <p>EEE graduate working on perovskite solar cells.</p>
+            <p><a href="https://github.com/rezas44">GitHub</a></p>
+          </div>
+          <Cell />
+        </section>
+      </div>
     </main>
   </body>
 </html>
+
+<style is:global>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#eef1f6, #121a30);
+    --ink: light-dark(#141c33, #e8ecf6);
+    --quiet: light-dark(#4b5570, #a9b3cc);
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.6 system-ui, sans-serif;
+  }
+  a { color: inherit; text-underline-offset: 0.2em; }
+</style>
+
+<style>
+  .intro {
+    display: grid;
+    align-content: center;
+    gap: 1rem 4rem;
+    min-height: 100svh;
+    box-sizing: border-box;
+    max-width: 72rem;
+    margin: auto;
+    padding: 1.5rem;
+  }
+  h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; }
+  @media (min-width: 60rem) {
+    .intro { grid-template-columns: 1fr 36rem; align-items: center; }
+  }
+  /* Extra scroll distance that opens the cell while the intro stays in place. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .track { height: 180svh; view-timeline: --cell; }
+      .intro { position: sticky; top: 0; }
+    }
+  }
+</style>

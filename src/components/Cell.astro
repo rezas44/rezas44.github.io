@@ -1,0 +1,210 @@
+---
+const layers = [
+  { id: 'top', formula: ['CsPbI', '3'], role: 'Top absorber', note: 'Takes the shortest wavelengths' },
+  { id: 'middle', formula: ['CsSnGeI', '3'], role: 'Middle absorber', note: 'Takes the middle of the range' },
+  { id: 'bottom', formula: ['CsSnI', '3'], role: 'Bottom absorber', note: 'Takes the longest wavelengths' },
+];
+
+// Crystal grains: a honeycomb with nudged corners. Seeded, so every build is identical.
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const corners = new Map<string, string>();
+const corner = (x: number, y: number) => {
+  const key = `${Math.round(x)},${Math.round(y)}`;
+  if (!corners.has(key)) {
+    corners.set(key, `${Math.round(x + (random() - 0.5) * 11)},${Math.round(y + (random() - 0.5) * 11)}`);
+  }
+  return corners.get(key);
+};
+const size = 13;
+const grains = [];
+for (let row = 0; row < 12; row++) {
+  for (let col = 0; col < 11; col++) {
+    const x = (col + (row % 2) / 2) * size * Math.sqrt(3);
+    const y = row * size * 1.5;
+    const points = [30, 90, 150, 210, 270, 330].map((deg) => {
+      const angle = (deg * Math.PI) / 180;
+      return corner(x + size * Math.cos(angle), y + size * Math.sin(angle));
+    });
+    grains.push({ points: points.join(' '), light: (random() * 0.2).toFixed(2) });
+  }
+}
+---
+
+<figure class="cell">
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <symbol id="grains" viewBox="0 0 200 200" preserveAspectRatio="none">
+      {grains.map((g) => <polygon points={g.points} fill-opacity={g.light} />)}
+    </symbol>
+  </svg>
+
+  <ol class="stack">
+    {layers.map((layer, i) => (
+      <li class:list={['layer', layer.id]} style={`--i:${i}`}>
+        <div class="slab" aria-hidden="true">
+          <div class="face lid"><svg><use href="#grains" /></svg></div>
+          <div class="face front"></div>
+          <div class="face side"></div>
+        </div>
+        <div class="light" aria-hidden="true"></div>
+        <p class="label">
+          <strong>{layer.formula[0]}<sub>{layer.formula[1]}</sub></strong>
+          <span>{layer.role}</span>
+          <span class="note">{layer.note}</span>
+        </p>
+      </li>
+    ))}
+  </ol>
+
+  <figcaption>
+    The absorber stack from my journal paper. Each layer absorbs light that the layers above let through.
+    Contacts and transport layers are left out, and thicknesses are not to scale.
+  </figcaption>
+</figure>
+
+<style>
+  @property --open { syntax: '<number>'; inherits: true; initial-value: 1; }
+  @property --turn { syntax: '<angle>'; inherits: true; initial-value: 45deg; }
+
+  .cell {
+    --s: min(16rem, 39vw, 26svh);
+    --thick: calc(var(--s) * 0.17);
+    /* Closed: slabs touch (thickness seen at a 64deg tilt). Open: clear gaps. */
+    --gap: calc(var(--thick) * 0.899 + var(--s) * 0.58 * var(--open));
+    margin: 0;
+  }
+  .defs { position: absolute; }
+
+  .stack {
+    position: relative;
+    height: calc(var(--s) * 2.75);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .layer {
+    position: absolute;
+    left: calc(var(--s) * 0.21);
+    top: calc(var(--s) * 0.97);
+    width: var(--s);
+    height: var(--s);
+    z-index: calc(3 - var(--i));
+    transform: translateY(calc((var(--i) - 1) * var(--gap)));
+  }
+
+  .top    { --lit: #a9b6ff; --base: #5a63d8; --deep: #2c2f8f; --dark: #1d1f66; --beam: #ffd76a; }
+  .middle { --lit: #f3a3cf; --base: #b8428c; --deep: #741f5c; --dark: #4d123f; --beam: #ff9d5c; }
+  .bottom { --lit: #ffc39a; --base: #e0672f; --deep: #97351a; --dark: #672011; --beam: #ff5a4a; }
+
+  .slab {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(64deg) rotateZ(var(--turn));
+  }
+  .face { position: absolute; }
+
+  .lid {
+    inset: 0;
+    background:
+      radial-gradient(circle, var(--beam), transparent 42%),
+      linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.38) 46%, rgb(255 255 255 / 0.08) 54%, transparent 66%),
+      linear-gradient(135deg, var(--lit), var(--base) 62%, var(--deep));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  }
+  .lid svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: #fff;
+    stroke: var(--dark);
+    stroke-opacity: 0.22;
+    stroke-width: 0.7;
+  }
+  .middle .lid svg { transform: rotate(90deg); }
+  .bottom .lid svg { transform: rotate(180deg); }
+
+  .front {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--thick);
+    transform-origin: top;
+    transform: rotateX(-90deg);
+    background:
+      linear-gradient(rgb(255 255 255 / 0.55), transparent 7%),
+      linear-gradient(90deg, transparent 55%, rgb(255 255 255 / 0.16)),
+      linear-gradient(var(--base), var(--deep));
+  }
+  .side {
+    top: 0;
+    left: 100%;
+    width: var(--thick);
+    height: 100%;
+    transform-origin: left;
+    transform: rotateY(90deg);
+    background:
+      linear-gradient(90deg, rgb(255 255 255 / 0.4), transparent 7%),
+      linear-gradient(90deg, var(--deep), var(--dark));
+  }
+
+  /* Light from above, landing on the middle of each layer. The slab above hides its source. */
+  .light {
+    --w: calc(var(--s) * 0.3);
+    position: absolute;
+    left: calc(50% - var(--w) / 2);
+    bottom: calc(50% - var(--w) * 0.22);
+    width: var(--w);
+    height: calc(var(--gap) + var(--w) * 0.22);
+    border-radius: 0 0 50% 50% / 0 0 calc(var(--w) * 0.22) calc(var(--w) * 0.22);
+    background: linear-gradient(var(--beam), color-mix(in srgb, var(--beam) 45%, transparent));
+    mask: linear-gradient(90deg, transparent, #000 35% 65%, transparent);
+  }
+  .top .light {
+    height: calc(var(--s) * 0.85);
+    background: linear-gradient(transparent, var(--beam) 65%, color-mix(in srgb, var(--beam) 45%, transparent));
+  }
+
+  .label {
+    position: absolute;
+    left: calc(100% + var(--s) * 0.3);
+    top: calc(50% + var(--thick) * 0.42);
+    width: max-content;
+    max-width: 15rem;
+    margin: 0;
+    translate: 0 -50%;
+    line-height: 1.35;
+    opacity: clamp(0, var(--open) * 2.5 - 1.5, 1);
+  }
+  .label strong { display: block; font-size: 1.25rem; }
+  .label sub { line-height: 0; }
+  .label span { display: block; }
+  .label .note { color: var(--quiet); font-size: 0.9rem; }
+
+  figcaption { max-width: 34rem; color: var(--quiet); font-size: 0.9rem; line-height: 1.5; }
+
+  @media (max-width: 40rem) {
+    .label .note { display: none; }
+    .label strong { font-size: 1.05rem; }
+    .label { left: calc(100% + var(--s) * 0.26); font-size: 0.85rem; }
+  }
+
+  /* Everywhere else the cell simply stays open and still. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .cell {
+        /* Longhands on purpose: the minifier folds the timeline into the shorthand, which browsers reject. */
+        animation-name: open;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --cell;
+        animation-range: contain 0% contain 85%;
+      }
+    }
+  }
+  @keyframes open {
+    from { --open: 0; --turn: 28deg; }
+    to { --open: 1; --turn: 45deg; }
+  }
+</style>
