@@ -4,7 +4,7 @@
 
 # Shamim Reza
 
-**Perovskite solar cells and chip design**
+**Semiconductor devices, photovoltaics and VLSI**
 
 [![Visit the site](https://img.shields.io/badge/Visit-rezas44.github.io-cba6f7?style=for-the-badge&labelColor=1e1e2e)](https://rezas44.github.io)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Message_me-f5c2e7?style=for-the-badge&labelColor=1e1e2e)](https://www.linkedin.com/in/shamim-reza-b98b37220)
