@@ -1,0 +1,56 @@
+---
+import { Font } from 'astro:assets';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found: Shamim Reza</title>
+    <Font cssVariable="--font-display" />
+    <Font cssVariable="--font-text" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.style.colorScheme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Page not found</h1>
+      <p>This site has a single page, and the address you opened isn't on it.</p>
+      <a href="/">Go to the home page</a>
+    </main>
+  </body>
+</html>
+
+<style>
+  html { color-scheme: light dark; }
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    margin: 0;
+    background:
+      radial-gradient(48rem 42rem at 88% 12%, light-dark(rgb(203 166 247 / 0.5), rgb(136 57 239 / 0.2)), transparent 72%),
+      radial-gradient(44rem 40rem at 6% 60%, light-dark(rgb(245 170 205 / 0.55), rgb(234 118 203 / 0.15)), transparent 72%),
+      light-dark(#f0e1df, #1e1e2e);
+    color: light-dark(#393b52, #cdd6f4);
+    font: 1.09rem/1.62 var(--font-text);
+  }
+  main {
+    max-width: 30rem;
+    margin: 1.5rem;
+    padding: 2.1rem;
+    border: 1px solid light-dark(rgb(255 255 255 / 0.55), rgb(205 214 244 / 0.16));
+    border-radius: 2rem;
+    background: light-dark(rgb(255 255 255 / 0.3), rgb(205 214 244 / 0.07));
+    box-shadow: 0 1.3rem 2.6rem -1rem light-dark(rgb(136 57 239 / 0.2), rgb(17 17 27 / 0.7));
+  }
+  h1 { margin: 0; font: 700 2.6rem/1.05 var(--font-display); letter-spacing: -0.03em; }
+  a { color: inherit; font-weight: 600; text-underline-offset: 0.2em; }
+</style>

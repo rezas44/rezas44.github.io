@@ -1,8 +1,9 @@
 ---
+// Each slab is a pile of rounded slices, 2% of its width apart, so its edges and corners are round.
 const layers = [
-  { id: 'top', formula: ['CsPbI', '3'], role: 'Top absorber', note: 'Takes the shortest wavelengths' },
-  { id: 'middle', formula: ['CsSnGeI', '3'], role: 'Middle absorber', note: 'Takes the middle of the range' },
-  { id: 'bottom', formula: ['CsSnI', '3'], role: 'Bottom absorber', note: 'Takes the longest wavelengths' },
+  { id: 'top', formula: ['CsPbI', '3'], role: 'Top absorber', note: '1.73 eV, 0.30 µm', slices: 5 },
+  { id: 'middle', formula: ['CsSnGeI', '3'], role: 'Middle absorber', note: '1.5 eV, 0.45 µm', slices: 7.5 },
+  { id: 'bottom', formula: ['CsSnI', '3'], role: 'Bottom absorber', note: '1.3 eV, 0.90 µm', slices: 15 },
 ];
 
 // Crystal grains: a honeycomb with nudged corners. Seeded, so every build is identical.
@@ -39,12 +40,15 @@ for (let row = 0; row < 12; row++) {
   </svg>
 
   <ol class="stack">
-    {layers.map((layer, i) => (
-      <li class:list={['layer', layer.id]} style={`--i:${i}`}>
+    {layers.map((layer) => (
+      <li class:list={['layer', layer.id]}>
         <div class="slab" aria-hidden="true">
-          <div class="face lid"><svg><use href="#grains" /></svg></div>
-          <div class="face front"></div>
-          <div class="face side"></div>
+          <div class="pile">
+            {Array.from({ length: Math.ceil(layer.slices) }, (_, n) => Math.max(layer.slices - n, 0.5)).map((depth) => (
+              <div class="slice" style={`--n:${depth};--d:${Math.round((depth / layer.slices) * 38)}%`} />
+            ))}
+            <div class="lid"><svg><use href="#grains" /></svg></div>
+          </div>
         </div>
         <div class="light" aria-hidden="true"></div>
         <p class="label">
@@ -57,27 +61,22 @@ for (let row = 0; row < 12; row++) {
   </ol>
 
   <figcaption>
-    The absorber stack from my journal paper. Each layer absorbs light that the layers above let through.
-    Contacts and transport layers are left out, and thicknesses are not to scale.
+    The simulated absorber stack from my journal paper, with each layer's band gap and thickness. Each layer absorbs
+    light that the layers above let through. Thicknesses are in proportion to each other. Contacts and transport
+    layers are left out.
   </figcaption>
 </figure>
 
 <style>
-  @property --open { syntax: '<number>'; inherits: true; initial-value: 1; }
-  @property --turn { syntax: '<angle>'; inherits: true; initial-value: 45deg; }
-
   .cell {
     --s: min(16rem, 39vw, 26svh);
-    --thick: calc(var(--s) * 0.17);
-    /* Closed: slabs touch (thickness seen at a 64deg tilt). Open: clear gaps. */
-    --gap: calc(var(--thick) * 0.899 + var(--s) * 0.58 * var(--open));
     margin: 0;
   }
   .defs { position: absolute; }
 
   .stack {
     position: relative;
-    height: calc(var(--s) * 2.75);
+    height: calc(var(--s) * 2.8);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -89,29 +88,55 @@ for (let row = 0; row < 12; row++) {
     top: calc(var(--s) * 0.97);
     width: var(--s);
     height: var(--s);
-    z-index: calc(3 - var(--i));
-    transform: translateY(calc((var(--i) - 1) * var(--gap)));
+    transform: translateY(var(--y));
   }
 
-  .top    { --lit: #a9b6ff; --base: #5a63d8; --deep: #2c2f8f; --dark: #1d1f66; --beam: #ffd76a; }
-  .middle { --lit: #f3a3cf; --base: #b8428c; --deep: #741f5c; --dark: #4d123f; --beam: #ff9d5c; }
-  .bottom { --lit: #ffc39a; --base: #e0672f; --deep: #97351a; --dark: #672011; --beam: #ff5a4a; }
+  /* Thickness is s / 3 per um. Closed: slabs touch (thickness x 0.899, as seen at a 64deg tilt). Open: 0.58 s more.
+     --gap is the open distance down from the layer above, --shut is how much of the light shows when closed. */
+  .top { --thick: calc(var(--s) * 0.1); --closed: calc(var(--s) * -0.09); --y: calc(var(--s) * -0.67); z-index: 3; }
+  .middle { --thick: calc(var(--s) * 0.15); --closed: 0px; --y: 0px; --gap: calc(var(--s) * 0.67); --shut: 0.21; z-index: 2; }
+  .bottom {
+    --thick: calc(var(--s) * 0.3);
+    --closed: calc(var(--s) * 0.135);
+    --y: calc(var(--s) * 0.715);
+    --gap: var(--y);
+    --shut: 0.26;
+    z-index: 1;
+  }
+
+  /* Catppuccin mauve, pink and peach, each with a lighter and two deeper steps. */
+  .top    { --lit: #e0cffc; --base: #a980ec; --deep: #7c52c8; --dark: #573696; --beam: #f9d77e; }
+  .middle { --lit: #f9d5ee; --base: #e685c8; --deep: #b5579b; --dark: #803b71; --beam: #fab387; }
+  .bottom { --lit: #fee0cc; --base: #f7a67e; --deep: #cd7147; --dark: #944a2c; --beam: #f38ba8; }
 
   .slab {
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
-    transform: rotateX(64deg) rotateZ(var(--turn));
+    transform: rotateX(64deg) rotateZ(var(--nudge, 0deg));
+    transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.24, 1);
   }
-  .face { position: absolute; }
+  .pile { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateZ(45deg); }
+  .slice, .lid { position: absolute; inset: 0; border-radius: 16%; }
+  /* The bottom and right rims are what you see. The gradient runs around the corner between them. */
+  .slice {
+    background: linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--dark) var(--d), var(--base)),
+      color-mix(in srgb, var(--dark) var(--d), var(--deep)) 58%,
+      var(--dark)
+    );
+    transform: translateZ(calc(var(--s) * var(--n) * -0.02));
+  }
+  .slice:first-child { box-shadow: 0 0 calc(var(--s) * 0.16) color-mix(in srgb, var(--deep) 55%, transparent); }
 
   .lid {
-    inset: 0;
+    overflow: hidden;
     background:
-      radial-gradient(circle, var(--beam), transparent 42%),
-      linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.38) 46%, rgb(255 255 255 / 0.08) 54%, transparent 66%),
-      linear-gradient(135deg, var(--lit), var(--base) 62%, var(--deep));
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+      radial-gradient(circle, var(--beam), transparent 46%),
+      linear-gradient(115deg, transparent 25%, rgb(255 255 255 / 0.35) 46%, rgb(255 255 255 / 0.1) 56%, transparent 75%),
+      linear-gradient(135deg, var(--lit), var(--base) 70%, var(--deep));
+    box-shadow: inset 0 0 calc(var(--s) * 0.05) rgb(255 255 255 / 0.55);
   }
   .lid svg {
     display: block;
@@ -119,35 +144,12 @@ for (let row = 0; row < 12; row++) {
     height: 100%;
     fill: #fff;
     stroke: var(--dark);
-    stroke-opacity: 0.22;
-    stroke-width: 0.7;
+    stroke-linejoin: round;
+    stroke-opacity: 0.13;
+    stroke-width: 0.8;
   }
   .middle .lid svg { transform: rotate(90deg); }
   .bottom .lid svg { transform: rotate(180deg); }
-
-  .front {
-    top: 100%;
-    left: 0;
-    width: 100%;
-    height: var(--thick);
-    transform-origin: top;
-    transform: rotateX(-90deg);
-    background:
-      linear-gradient(rgb(255 255 255 / 0.55), transparent 7%),
-      linear-gradient(90deg, transparent 55%, rgb(255 255 255 / 0.16)),
-      linear-gradient(var(--base), var(--deep));
-  }
-  .side {
-    top: 0;
-    left: 100%;
-    width: var(--thick);
-    height: 100%;
-    transform-origin: left;
-    transform: rotateY(90deg);
-    background:
-      linear-gradient(90deg, rgb(255 255 255 / 0.4), transparent 7%),
-      linear-gradient(90deg, var(--deep), var(--dark));
-  }
 
   /* Light from above, landing on the middle of each layer. The slab above hides its source. */
   .light {
@@ -157,6 +159,7 @@ for (let row = 0; row < 12; row++) {
     bottom: calc(50% - var(--w) * 0.22);
     width: var(--w);
     height: calc(var(--gap) + var(--w) * 0.22);
+    transform-origin: bottom;
     border-radius: 0 0 50% 50% / 0 0 calc(var(--w) * 0.22) calc(var(--w) * 0.22);
     background: linear-gradient(var(--beam), color-mix(in srgb, var(--beam) 45%, transparent));
     mask: linear-gradient(90deg, transparent, #000 35% 65%, transparent);
@@ -175,9 +178,8 @@ for (let row = 0; row < 12; row++) {
     margin: 0;
     translate: 0 -50%;
     line-height: 1.35;
-    opacity: clamp(0, var(--open) * 2.5 - 1.5, 1);
   }
-  .label strong { display: block; font-size: 1.25rem; }
+  .label strong { display: block; font-family: var(--font-display); font-size: 1.3rem; }
   .label sub { line-height: 0; }
   .label span { display: block; }
   .label .note { color: var(--quiet); font-size: 0.9rem; }
@@ -185,26 +187,38 @@ for (let row = 0; row < 12; row++) {
   figcaption { max-width: 34rem; color: var(--quiet); font-size: 0.9rem; line-height: 1.5; }
 
   @media (max-width: 40rem) {
-    .label .note { display: none; }
     .label strong { font-size: 1.05rem; }
     .label { left: calc(100% + var(--s) * 0.26); font-size: 0.85rem; }
   }
 
-  /* Everywhere else the cell simply stays open and still. */
+  @media (max-height: 30rem) {
+    .label { font-size: 0.8rem; line-height: 1.2; }
+    .label strong { font-size: 0.95rem; }
+    .label .note { font-size: 0.8rem; }
+  }
+
+  /* Opens with scrolling. Everywhere else the cell simply stays open and still. Only transform and opacity change, so the
+     browser can animate it without redrawing. Longhands on purpose: the minifier folds the timeline into the shorthand,
+     which browsers reject. */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .cell {
-        /* Longhands on purpose: the minifier folds the timeline into the shorthand, which browsers reject. */
-        animation-name: open;
-        animation-timing-function: linear;
+      .layer, .pile, .middle .light, .bottom .light, .label {
+        animation-timing-function: ease-in-out;
         animation-fill-mode: both;
         animation-timeline: --cell;
         animation-range: contain 0% contain 85%;
       }
+      .layer { animation-name: part; }
+      .pile { animation-name: turn; }
+      .middle .light, .bottom .light { animation-name: pour; }
+      .label { animation-name: name; animation-timing-function: linear; }
     }
   }
-  @keyframes open {
-    from { --open: 0; --turn: 28deg; }
-    to { --open: 1; --turn: 45deg; }
+  @media (prefers-reduced-motion: reduce) {
+    .slab { transition: none; }
   }
+  @keyframes part { from { transform: translateY(var(--closed)); } }
+  @keyframes turn { from { transform: rotateZ(28deg); } }
+  @keyframes pour { from { transform: scaleY(var(--shut)); } }
+  @keyframes name { 0%, 60% { opacity: 0; } 100% { opacity: 1; } }
 </style>

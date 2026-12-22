@@ -1,5 +1,30 @@
 ---
+import { Font } from 'astro:assets';
 import Cell from '../components/Cell.astro';
+
+const title = 'Shamim Reza: perovskite solar cells and chip design';
+const description =
+  'Electrical and electronic engineering graduate from Bangladesh. Research on simulated perovskite solar cells, and open guides to chip design.';
+const icon =
+  "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23f7a67e' d='M16 14l14 7-14 7-14-7z'/><path fill='%23e685c8' d='M16 9l14 7-14 7-14-7z'/><path fill='%23a980ec' d='M16 4l14 7-14 7-14-7z'/></svg>";
+
+const sections = ['Research', 'Projects', 'Background', 'Contact'];
+const linkedin = 'https://www.linkedin.com/in/shamim-reza-b98b37220';
+const orcid = 'https://orcid.org/0009-0008-2695-3420';
+const github = 'https://github.com/rezas44';
+const results = [
+  ['Efficiency (%)', '27.89', '36.11'],
+  ['Open-circuit voltage (V)', '1.20', '1.21'],
+  ['Short-circuit current density (mA/cm²)', '27.24', '34.35'],
+  ['Fill factor (%)', '85.33', '87.04'],
+];
+const skills = [
+  ['Device simulation', ['SCAPS-1D', 'Silvaco TCAD', 'DEVSIM', 'Quantum ESPRESSO', 'Lumerical FDTD']],
+  ['Audio and signals', ['Audio recording', 'Feature extraction', 'Speaker matching', 'NumPy', 'SciPy']],
+  ['Programming', ['C', 'C++', 'Python', 'Bash', 'MATLAB', 'Simulink', 'Git', 'Linux']],
+  ['Hardware', ['Embedded C', 'Raspberry Pi', 'LoRa', '3D printing', 'PLC', 'AutoCAD']],
+  ['English', ['IELTS 7.0']],
+] as const;
 ---
 
 <!doctype html>
@@ -8,42 +33,703 @@ import Cell from '../components/Cell.astro';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Shamim Reza</title>
-    <meta name="description" content="Shamim Reza, EEE graduate working on perovskite solar cells." />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-text" preload />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href={icon} />
+    <script is:inline>
+      // Use the visitor's saved choice before the first paint. Without one, the page follows the system.
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+    <noscript><style is:inline>.theme { display: none !important; }</style></noscript>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={new URL('social.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Shamim Reza, next to a solar cell drawn as three separate layers" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="veil" aria-hidden="true"></div>
+    <header>
+      <nav aria-label="Main">
+        <span class="marker" aria-hidden="true"></span>
+        {sections.map((name) => <a href={`#${name.toLowerCase()}`}>{name}</a>)}
+        <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <mask id="bite"><rect width="24" height="24" fill="#fff" /><circle class="bite" cx="17" cy="7" r="7.5" fill="#000" /></mask>
+            <circle class="disc" cx="12" cy="12" r="8.5" mask="url(#bite)" />
+            <path class="rays" d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7" />
+          </svg>
+        </button>
+      </nav>
+    </header>
     <main>
       <div class="track">
         <section class="intro">
           <div>
-            <h1>Shamim Reza</h1>
-            <p>EEE graduate working on perovskite solar cells.</p>
-            <p><a href="https://github.com/rezas44">GitHub</a></p>
+            <h1><span>Shamim</span> <span>Reza</span></h1>
+            <p class="lead">
+              I'm an electrical and electronic engineering graduate from Bangladesh. I simulate perovskite solar cells,
+              and I write open guides to chip design.
+            </p>
+            <p class="actions">
+              <a class="button solid" href="#research">My research</a>
+              <a class="button" href={linkedin}>LinkedIn</a>
+              <a class="button" href={github}>GitHub</a>
+            </p>
           </div>
           <Cell />
         </section>
       </div>
+
+      <section id="research" class="part research">
+        <h2>Research</h2>
+        <div>
+          <p>
+            A single solar cell material wastes much of the sunlight that reaches it. My work stacks three perovskite
+            absorbers, each tuned to a different part of the spectrum, and uses simulation to find the design that
+            converts the most light. All results here are simulated; no device was made.
+          </p>
+
+          <div class="deck">
+          <article>
+            <div class="inner">
+            <h3>
+              Design and numerical optimization of an all-perovskite CsPbI<sub>3</sub>/CsSnGeI<sub>3</sub>/CsSnI<sub>3</sub>{' '}
+              triple-junction solar cell via <span class="whole">SCAPS-1D</span> simulation
+            </h3>
+            <p class="meta">
+              M. Syeed, <strong>S. Reza</strong>, A. Ahammad, M. M. R. Adnan. Journal of Physics and Chemistry of Solids
+              211, 113503 (2026).
+            </p>
+            <div class="split">
+              <p>
+                We varied absorber thickness, defect density, temperature and resistance, and compared transport layers.
+                WS<sub>2</sub> and NiO<sub>x</sub> worked best. I worked on the software, methodology, investigation, formal
+                analysis and data curation, and on reviewing and editing the text.
+              </p>
+              <table>
+                <caption>Simulated performance at 300 K under standard sunlight (AM1.5G)</caption>
+                <thead>
+                  <tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">Optimised</th></tr>
+                </thead>
+                <tbody>
+                  {results.map(([name, before, after]) => (
+                    <tr><th scope="row">{name}</th><td>{before}</td><td>{after}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <p>
+                The design has limits: simulated efficiency falls to 28.50% at 420 K, and to 30.64% when series resistance
+                rises from 0 to 5 Ω cm².
+              </p>
+              <p class="actions"><a class="button" href="https://doi.org/10.1016/j.jpcs.2025.113503">Read the journal paper</a></p>
+            </div>
+            </div>
+          </article>
+
+          <article>
+            <div class="inner">
+            <h3>Simulation and Numerical Analysis of Triple Absorber Solar Cell Using <span class="whole">SCAPS-1D</span></h3>
+            <p class="meta">
+              M. Syeed, <strong>S. Reza</strong>, M. M. R. Adnan. 8th International Conference on Engineering Research,
+              Innovation and Education (ICERIE), Sylhet, April 2025.
+            </p>
+            <p class="actions">
+              <a class="button" href="https://www.researchgate.net/publication/391007560_Simulation_and_Numerical_Analysis_of_Triple_Absorber_Solar_Cell_Using_SCAPS-1D">Read the conference paper</a>
+            </p>
+            </div>
+          </article>
+
+          <article>
+            <div class="inner">
+            <h3>Undergraduate thesis</h3>
+            <p class="meta">2025 to 2026, graded 4.00 out of 4.00</p>
+            <p>
+              High-Efficiency Triple-Absorber Perovskite Solar Cells: Comparative Analysis Through Thickness, Total Defect
+              Density, Temperature, Series and Shunt Resistance Optimization. Device models in SCAPS-1D and Silvaco TCAD,
+              with density functional theory in Quantum ESPRESSO.
+            </p>
+            </div>
+          </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="part projects">
+        <h2>Projects</h2>
+        <div>
+          <div class="deck">
+          <article>
+            <div class="inner">
+            <h3>CubeSat and ground station</h3>
+            <p class="meta">2022</p>
+            <p>
+              I 3D-printed the outer structure that holds the computing boards and antennas, oversaw the simulation work,
+              and worked on the LoRa radio module and the ground station.
+            </p>
+            </div>
+          </article>
+          <article>
+            <div class="inner">
+            <h3>Voice recognition and user detection</h3>
+            <p class="meta">Digital signal processing course, 2023</p>
+            <p>
+              A Python desktop app that records a five-second voice sample, reduces it to statistical features with NumPy
+              and SciPy, and finds the closest saved speaker by cosine distance. It is a learning prototype: two features
+              are too few to tell voices apart reliably, and the README explains why and what would improve it.
+            </p>
+            <p class="actions">
+              <a class="button" href="https://github.com/rezas44/voice-recognition-and-user-detection">View the voice project</a>
+            </p>
+            </div>
+          </article>
+          <article>
+            <div class="inner">
+            <h3>Ultimate VLSI Roadmap</h3>
+            <p class="meta">Open guide, 2026</p>
+            <p>
+              A free guide to becoming a chip designer, written with beginners in Bangladesh in mind. It runs from digital
+              logic to physical design, with Verilog examples you can run: a counter, a UART, two FIFOs, a formal proof
+              and an RTL to GDSII flow built on open-source tools.
+            </p>
+            <p class="actions">
+              <a class="button" href="https://github.com/rezas44/Ultimate-VLSI-Roadmap">View the roadmap</a>
+            </p>
+            </div>
+          </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="background" class="part background">
+        <h2>Background</h2>
+        <div>
+          <div class="deck">
+          <article>
+            <div class="inner">
+            <h3>B.Sc. in Electrical and Electronic Engineering</h3>
+            <p class="meta">Shahjalal University of Science and Technology, Sylhet, 2020 to 2026</p>
+            <p>
+              Coursework included VLSI, solid state devices, compound semiconductors and heterojunction devices,
+              optoelectronics, and power systems.
+            </p>
+            </div>
+          </article>
+          <article>
+            <div class="inner">
+            <h3>Industrial trainee</h3>
+            <p class="meta">Training Institute for Chemical Industries, Narsingdi, November to December 2024</p>
+            <p>PLC motor control, generator operation and synchronisation, substations and electrical safety.</p>
+            </div>
+          </article>
+          <article>
+            <div class="inner">
+            <h3>Renewable energy trainee</h3>
+            <p class="meta">
+              Solar Electricity Laboratory and Training Center, Daffodil International University, Dhaka, September to
+              October 2024
+            </p>
+            <p>Solar grid design, grid-tied inverters and net metering.</p>
+            </div>
+          </article>
+          <article>
+            <div class="inner">
+            <h3>Skills</h3>
+            <dl>
+              {skills.map(([name, list]) => (
+                <div>
+                  <dt>{name}</dt>
+                  <dd>{list.map((skill) => <span class="chip">{skill}</span>)}</dd>
+                </div>
+              ))}
+            </dl>
+            </div>
+          </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="part">
+        <h2>Contact</h2>
+        <div>
+          <div class="deck">
+          <article>
+            <div class="inner">
+            <p>
+              I'm looking for graduate research in sustainable energy or semiconductors, and for entry-level chip design
+              roles.
+            </p>
+            <p>LinkedIn is the best way to reach me.</p>
+            <p class="actions">
+              <a class="button solid" href={linkedin}>Message me on LinkedIn</a>
+              <a class="button" href={orcid}>ORCID</a>
+              <a class="button" href={github}>GitHub</a>
+            </p>
+            </div>
+          </article>
+          </div>
+        </div>
+      </section>
     </main>
   </body>
 </html>
 
+<script>
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The cell turns a little towards the mouse. CSS does the easing.
+  const cell = document.querySelector<HTMLElement>('.cell');
+  if (matchMedia('(hover: hover)').matches && !calm.matches) {
+    addEventListener('pointermove', (e) => {
+      cell?.style.setProperty('--nudge', `${((e.clientX / innerWidth - 0.5) * 14).toFixed(1)}deg`);
+    }, { passive: true });
+  }
+
+  // Slide the menu marker to the section in the middle of the screen.
+  const nav = document.querySelector<HTMLElement>('nav')!;
+  let current: HTMLAnchorElement | null = null;
+  const place = () => {
+    nav.style.setProperty('--on', current ? '1' : '0');
+    if (!current) return;
+    nav.style.setProperty('--x', `${current.offsetLeft}px`);
+    nav.style.setProperty('--w', `${current.offsetWidth}px`);
+  };
+  const spy = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const link = nav.querySelector<HTMLAnchorElement>(`a[href="#${target.id}"]`);
+      if (isIntersecting) {
+        current?.removeAttribute('aria-current');
+        current = link;
+        link?.setAttribute('aria-current', 'true');
+      } else if (link === current) {
+        current?.removeAttribute('aria-current');
+        current = null;
+      }
+    }
+    place();
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  document.querySelectorAll('.part').forEach((part) => spy.observe(part));
+  addEventListener('resize', place);
+
+  // Glass reacts to the pointer: a highlight follows it, and cards lean slightly towards it.
+  if (matchMedia('(hover: hover)').matches) {
+    addEventListener('pointermove', (e) => {
+      for (let el = (e.target as Element).closest<HTMLElement>('.button, .chip, article, nav'); el; el = el.parentElement!.closest('article')) {
+        const box = el.getBoundingClientRect();
+        const x = (e.clientX - box.left) / box.width;
+        const y = (e.clientY - box.top) / box.height;
+        el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+        if (el.localName === 'article' && !calm.matches) {
+          el.style.setProperty('--ry', `${((x - 0.5) * 2.4).toFixed(2)}deg`);
+          el.style.setProperty('--rx', `${((0.5 - y) * Math.min(2.4, 700 / box.height)).toFixed(2)}deg`);
+        }
+      }
+    }, { passive: true });
+  }
+
+  // Cards pin and stack while you scroll. Each one shrinks, its text fades out just above the next card, and the part
+  // under that card is cut away, so it never shows through the glass. A card taller than the screen pins only once its
+  // end is visible, so nothing is ever covered before it can be read.
+  const decks = [...document.querySelectorAll<HTMLElement>('.deck')];
+  let running: Animation[] = [];
+  let spots: { card: HTMLElement; pinned: number }[] = [];
+  const stack = () => {
+    running.forEach((animation) => animation.cancel());
+    running = [];
+    spots = [];
+    const on = 'ScrollTimeline' in window && !calm.matches && innerHeight >= 480;
+    for (const deck of decks) {
+      const cards = [...deck.children] as HTMLElement[];
+      const stacked = on && cards.length > 1;
+      cards.forEach((card) => (card.style.margin = ''));
+      deck.classList.toggle('stacked', stacked);
+      if (!stacked) continue;
+      const timeline = new ScrollTimeline({ source: root, axis: 'block' });
+      const gap = parseFloat(getComputedStyle(cards[1]).marginTop);
+      let y = deck.getBoundingClientRect().top + scrollY;
+      let step = 116;
+      const all = cards.map((card) => {
+        const height = card.offsetHeight;
+        const top = Math.min(step, innerHeight - height - 16);
+        // Each card sits 14px below the one before, unless that one's top is hidden behind the menu.
+        step = (top < 72 ? step : top) + 14;
+        const spot = { card, height, top, y, pinned: y - top };
+        card.style.top = `${top}px`;
+        y += height + gap;
+        return spot;
+      });
+      spots.push(...all);
+      const last = all.at(-1)!;
+      // A pinned card lets go when its bottom margin edge reaches the end of the deck. These margins put that edge where
+      // the last card ends, so the whole stack lets go together. The next card's top margin makes up for it.
+      let below = 0;
+      for (const spot of all) {
+        if (spot !== all[0]) spot.card.style.marginTop = `${gap - below}px`;
+        below = last.top + last.height - spot.top - spot.height;
+        spot.card.style.marginBottom = `${below}px`;
+      }
+      all.slice(0, -1).forEach((spot, i) => {
+        const next = all[i + 1];
+        const touch = next.y - spot.top - spot.height; // The next card reaches this one's bottom edge.
+        const play = (el: Element, frames: PropertyIndexedKeyframes, start: number, end: number) =>
+          running.push(el.animate(frames, {
+            timeline, rangeStart: `${Math.round(start)}px`, rangeEnd: `${Math.round(end)}px`, fill: 'forwards', easing: 'linear',
+          } as KeyframeAnimationOptions));
+        const inner = spot.card.firstElementChild as HTMLElement;
+        const pad = parseFloat(getComputedStyle(spot.card).paddingBottom);
+        play(spot.card, { scale: [1, 1 - 0.035 * (all.length - 1 - i)] }, touch, last.pinned);
+        // The card keeps a sliver behind the next one's rounded corners. The start leaves room for the shadow.
+        const covered = next.pinned - touch;
+        play(spot.card, { clipPath: ['inset(-4rem -4rem -64px)', `inset(-4rem -4rem ${Math.round(covered - pad + 4)}px)`] },
+          touch + pad - 68, next.pinned);
+        // The text's mask ends just above the next card, and its last 36px are a fade.
+        const text = inner.offsetHeight;
+        const room = spot.height - inner.offsetTop - 6;
+        play(inner, { maskSize: [`100% ${text + 36}px`, '100% 0px'] }, touch + room - text - 36, touch + room);
+        // A card whose top is hidden would leave a loose end above the next one, so it fades out while it is covered.
+        if (spot.top < 72) play(spot.card, { opacity: [1, 0] }, touch + covered * 0.45, touch + covered * 0.9);
+        // A later card that is taller than the screen slides past the edges still showing, so those fade out first.
+        const tall = all.slice(i + 1).find((later) => later.top < spot.top);
+        if (tall && spot.top >= 72) play(spot.card, { opacity: [1, 0] }, tall.y - spot.top - 48, tall.y - spot.top);
+      });
+    }
+  };
+  // Keyboard users: bring a covered card back when something inside it gets focus.
+  document.addEventListener('focusin', (e) => {
+    const target = e.target as HTMLElement;
+    const spot = spots.find(({ card }) => card.contains(target));
+    // Wait a frame, so the browser's own scrolling to the focused link doesn't win.
+    if (spot && target.matches(':focus-visible')) requestAnimationFrame(() => scrollTo({ top: spot.pinned }));
+  });
+  let size = [innerWidth, innerHeight];
+  let queued = 0;
+  const restack = () => {
+    cancelAnimationFrame(queued);
+    queued = requestAnimationFrame(stack);
+  };
+  // Phone address bars change the height a little while scrolling, so small height changes are ignored.
+  addEventListener('resize', () => {
+    if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 120) return;
+    size = [innerWidth, innerHeight];
+    restack();
+  });
+  const watcher = new ResizeObserver(restack);
+  document.querySelectorAll('article, .intro').forEach((el) => watcher.observe(el));
+  calm.addEventListener('change', restack);
+
+  // Light and dark switch. The browser cross-fades the page where it can.
+  const button = document.querySelector<HTMLButtonElement>('.theme')!;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
+  const show = () => button.setAttribute('aria-pressed', String(isDark()));
+  button.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    const apply = () => {
+      root.dataset.theme = next;
+      show();
+    };
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(apply);
+    else apply();
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+  system.addEventListener('change', show);
+  show();
+</script>
+
 <style is:global>
+  /* Colours follow Catppuccin: Latte in light mode, warmed towards a creamy pink, and Mocha in dark mode. Light text
+     colours sit one step darker than Latte's, because they are read on tinted glass. */
   :root {
     color-scheme: light dark;
-    --paper: light-dark(#eef1f6, #121a30);
-    --ink: light-dark(#141c33, #e8ecf6);
-    --quiet: light-dark(#4b5570, #a9b3cc);
+    --paper: light-dark(#f0e1df, #1e1e2e);
+    --ink: light-dark(#393b52, #cdd6f4);
+    --quiet: light-dark(#4c4f69, #bac2de);
+
+    --mauve: light-dark(#8839ef, #cba6f7);
+    --pink: light-dark(#ea76cb, #f5c2e7);
+    --peach: light-dark(#fe640b, #fab387);
+    --red: light-dark(#d20f39, #f38ba8);
+    --lavender: light-dark(#7287fd, #b4befe);
+
+    --haze-1: light-dark(rgb(203 166 247 / 0.5), rgb(136 57 239 / 0.2));
+    --haze-2: light-dark(rgb(245 170 205 / 0.55), rgb(234 118 203 / 0.15));
+    --haze-3: light-dark(rgb(250 190 150 / 0.55), rgb(254 100 11 / 0.11));
+
+    --glass: linear-gradient(
+      135deg,
+      light-dark(rgb(255 255 255 / 0.38), rgb(205 214 244 / 0.11)),
+      light-dark(rgb(255 255 255 / 0.12), rgb(205 214 244 / 0.03))
+    );
+    --rim: light-dark(rgb(255 255 255 / 0.55), rgb(205 214 244 / 0.16));
+    --line: light-dark(rgb(76 79 105 / 0.16), rgb(205 214 244 / 0.13));
+    --shine: light-dark(rgb(255 255 255 / 0.55), rgb(205 214 244 / 0.13));
+    /* One shadow, three colours: pink on the left, mauve below, peach on the right. */
+    --shadow-1: light-dark(rgb(234 118 203 / 0.26), rgb(245 194 231 / 0.09));
+    --shadow-2: light-dark(rgb(136 57 239 / 0.2), rgb(17 17 27 / 0.7));
+    --shadow-3: light-dark(rgb(254 100 11 / 0.2), rgb(250 179 135 / 0.08));
+
+    --orb: 0.62;
+    --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    --spring: linear(0, 0.36 9%, 0.77 20%, 1.02 32%, 1.07 41%, 1.04 54%, 0.995 73%, 1);
+    scroll-padding-top: 5.5rem;
+    scrollbar-color: light-dark(#c9a3b8, #585b70) transparent;
   }
+  :root[data-theme='light'] { color-scheme: light; }
+  :root[data-theme='dark'] { color-scheme: dark; --orb: 0.11; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) { --orb: 0.11; }
+  }
+
   body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font: 1.0625rem/1.6 system-ui, sans-serif;
+    font: 1.09rem/1.62 var(--font-text);
+    overflow-x: clip;
   }
+  /* Two still backdrops. Scrolling fades the second one in, which costs the browser no repainting. */
+  body::before, body::after, .veil::before, .veil::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(48rem 42rem at 88% 12%, var(--haze-1), transparent 72%),
+      radial-gradient(44rem 40rem at 6% 40%, var(--haze-2), transparent 72%),
+      radial-gradient(54rem 40rem at 62% 96%, var(--haze-3), transparent 72%),
+      var(--paper);
+  }
+  body::after, .veil::after {
+    background:
+      radial-gradient(48rem 42rem at 88% 20%, var(--haze-3), transparent 72%),
+      radial-gradient(46rem 40rem at 10% 90%, var(--haze-1), transparent 72%),
+      radial-gradient(50rem 40rem at 50% 45%, var(--haze-2), transparent 72%),
+      var(--paper);
+    opacity: 0;
+  }
+
+  /* Coloured spheres behind the glass. They give it something to blur, and drift at different speeds. */
+  .orbs {
+    --mauve: light-dark(#cba6f7, #8839ef);
+    --pink: light-dark(#f5c2e7, #ea76cb);
+    --peach: light-dark(#fab387, #fe640b);
+    --lavender: light-dark(#b4befe, #7287fd);
+  }
+  .orbs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .orbs i {
+    position: absolute;
+    width: var(--size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, var(--from), var(--to) 78%);
+    opacity: var(--orb);
+  }
+  .orbs i:nth-child(1) { --size: 15rem; --from: var(--pink); --to: var(--mauve); left: 72%; top: 104%; --drift: -150vh; }
+  .orbs i:nth-child(2) { --size: 9rem; --from: var(--peach); --to: var(--pink); left: 24%; top: 118%; --drift: -118vh; }
+  .orbs i:nth-child(3) { --size: 20rem; --from: var(--lavender); --to: var(--mauve); left: 40%; top: 150%; --drift: -170vh; }
+  .orbs i:nth-child(4) { --size: 11rem; --from: var(--pink); --to: var(--peach); left: 84%; top: 178%; --drift: -160vh; }
+  .orbs i:nth-child(5) { --size: 13rem; --from: var(--mauve); --to: var(--lavender); left: 27%; top: 210%; --drift: -190vh; }
+  .orbs i:nth-child(6) { --size: 17rem; --from: var(--peach); --to: var(--pink); left: 66%; top: 232%; --drift: -196vh; }
+
+  /* A copy of the backdrop over the top of the page. Text melts into it before it reaches the glass menu. */
+  .veil {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: 7rem;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 45%, rgb(0 0 0 / 0.75) 62%, rgb(0 0 0 / 0.25) 82%, transparent);
+    mask-image: linear-gradient(#000 45%, rgb(0 0 0 / 0.75) 62%, rgb(0 0 0 / 0.25) 82%, transparent);
+  }
+  .veil::before, .veil::after { position: absolute; z-index: auto; height: 100vh; height: 100dvh; }
+  /* Phones have less room, so the fade ends just above the name, and the spheres are smaller. */
+  @media (max-width: 40rem) {
+    .veil {
+      height: 5.25rem;
+      -webkit-mask-image: linear-gradient(#000 68%, transparent);
+      mask-image: linear-gradient(#000 68%, transparent);
+    }
+    .orbs { opacity: 0.6; }
+    .orbs i { width: calc(var(--size) * 0.66); }
+  }
+
+  ::selection { background: light-dark(rgb(136 57 239 / 0.25), rgb(147 153 178 / 0.35)); }
   a { color: inherit; text-underline-offset: 0.2em; }
+  :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  sub { line-height: 0; }
+
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.6s; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    @supports (animation-timeline: view()) {
+      body::after, .veil::after, .orbs i {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+      body::after, .veil::after { animation-name: deepen; }
+      .orbs i { animation-name: drift; }
+    }
+  }
+  @keyframes deepen {
+    0%, 15% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes drift { to { transform: translateY(var(--drift)); } }
 </style>
 
 <style>
+  nav, article, .button, .chip {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    border: 1px solid var(--rim);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.2);
+    backdrop-filter: blur(var(--blur)) saturate(1.2);
+    box-shadow:
+      -0.5rem 0.9rem 2rem -0.8rem var(--shadow-1),
+      0 1.3rem 2.6rem -1rem var(--shadow-2),
+      0.6rem 0.9rem 2rem -0.8rem var(--shadow-3),
+      inset 1px 1px 1px var(--shine),
+      inset 0 0 1.25rem light-dark(rgb(255 255 255 / 0.14), rgb(205 214 244 / 0.03));
+  }
+  nav { --blur: 20px; }
+  article { --blur: 22px; }
+  .button, .chip { --blur: 10px; }
+
+  /* Inside a card the backdrop is already blurred. A second blur would show nothing and slow scrolling down. */
+  article :is(.button, .chip) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: linear-gradient(135deg, light-dark(rgb(255 255 255 / 0.5), rgb(205 214 244 / 0.08)), light-dark(rgb(255 255 255 / 0.2), rgb(205 214 244 / 0.02)));
+  }
+  article .solid { background-image: var(--fill); }
+
+  /* The light that follows the pointer: a soft pool on the surface, and a brighter glint along the edge. */
+  article::before, .button::before, .chip::before, article::after, .button::after, .chip::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  article::before, .button::before, .chip::before {
+    background: radial-gradient(
+      var(--pool, 5rem) circle at var(--mx) var(--my),
+      light-dark(rgb(255 255 255 / 0.5), rgb(203 166 247 / 0.14)),
+      transparent
+    );
+  }
+  article::after, .button::after, .chip::after {
+    inset: -1px;
+    padding: 1.5px;
+    background: radial-gradient(
+      calc(var(--pool, 5rem) * 0.9) circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--hue, var(--mauve)) 45%, rgb(255 255 255 / 0.8)),
+      transparent
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  article { --pool: 22rem; }
+  :is(article, .button, .chip):hover::before, :is(article, .button, .chip):hover::after,
+  .button:focus-visible::before, .button:focus-visible::after { opacity: 1; }
+
+  header {
+    position: fixed;
+    inset: 0.75rem 0 auto;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  nav {
+    --on: 0;
+    --x: 0px;
+    --w: 4rem;
+    display: flex;
+    align-items: center;
+    padding: 0.3rem;
+    border-radius: 999px;
+    pointer-events: auto;
+  }
+  nav a {
+    position: relative;
+    padding: 0.4rem clamp(0.55rem, 2.4vw, 1.05rem);
+    border-radius: 999px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.4s ease;
+  }
+  nav a:hover { background: var(--line); }
+  .marker {
+    position: absolute;
+    left: 0;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    width: var(--w);
+    border-radius: 999px;
+    background: linear-gradient(120deg, light-dark(rgb(203 166 247 / 0.6), rgb(203 166 247 / 0.12)), light-dark(rgb(245 170 215 / 0.6), rgb(245 194 231 / 0.08)));
+    box-shadow: inset 1px 1px 1px var(--shine);
+    opacity: var(--on);
+    transform: translateX(var(--x));
+    transition: transform 0.7s var(--spring), width 0.7s var(--spring), opacity 0.5s ease;
+  }
+
+  .theme {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    flex: none;
+    margin-left: 0.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.4s ease;
+  }
+  .theme:hover { background-color: var(--line); }
+  .theme:active svg { transform: scale(0.85); }
+  .theme svg { width: 1.25rem; height: 1.25rem; overflow: visible; transition: transform 0.7s var(--spring); }
+  .disc { fill: currentColor; transform-origin: center; transform: scale(0.58); transition: transform 0.7s var(--ease); }
+  .bite { transform: translate(12px, -12px); transition: transform 0.7s var(--ease); }
+  .rays {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform-origin: center;
+    transition: transform 0.7s var(--ease), opacity 0.4s ease;
+  }
+  .theme[aria-pressed='true'] .disc { transform: scale(1.05); }
+  .theme[aria-pressed='true'] .bite { transform: none; }
+  .theme[aria-pressed='true'] .rays { opacity: 0; transform: scale(0.4) rotate(45deg); }
+
   .intro {
     display: grid;
     align-content: center;
@@ -52,17 +738,163 @@ import Cell from '../components/Cell.astro';
     box-sizing: border-box;
     max-width: 72rem;
     margin: auto;
-    padding: 1.5rem;
+    padding: 4.5rem 1.5rem 1.5rem;
   }
-  h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  h1 { margin: 0; font-size: clamp(2.9rem, 13vw, 4.5rem); font-weight: 700; line-height: 0.98; letter-spacing: -0.035em; }
+  .lead { max-width: 32rem; margin: 1.25rem 0; font-size: 1.28rem; line-height: 1.48; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+  .button {
+    padding: 0.6rem 1.3rem;
+    border-radius: 999px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: transform 0.6s var(--spring), box-shadow 0.45s var(--ease);
+  }
+  .button:hover {
+    box-shadow:
+      -0.6rem 1.1rem 1.9rem -0.7rem var(--shadow-1),
+      0 1.5rem 2.4rem -0.8rem var(--shadow-2),
+      0.7rem 1.1rem 1.9rem -0.7rem var(--shadow-3),
+      inset 1px 1px 1px var(--shine);
+    transform: translateY(-3px) scale(1.025);
+  }
+  .button:active { transform: scale(0.96); transition-duration: 0.15s; }
+  /* Catppuccin puts its background colour on top of accents. */
+  .solid {
+    --fill: linear-gradient(120deg, light-dark(rgb(125 48 224 / 0.86), rgb(203 166 247 / 0.88)), light-dark(rgb(178 45 146 / 0.86), rgb(245 194 231 / 0.88)));
+    background: var(--fill);
+    color: light-dark(#ffffff, #1e1e2e);
+  }
+
+  .part {
+    --hue: var(--red);
+    --accent: color-mix(in oklab, var(--hue) 48%, var(--ink));
+    max-width: 72rem;
+    box-sizing: border-box;
+    margin: auto;
+    padding: 4rem 1.5rem;
+  }
+  /* Section headings take the colours of the three absorbers, top to bottom. */
+  .research { --hue: var(--mauve); }
+  .projects { --hue: light-dark(#c9379f, #f5c2e7); }
+  .background { --hue: light-dark(#d1500a, #fab387); }
+  #contact { min-height: 60svh; align-content: start; }
+
+  h2 { margin: 0 0 1.5rem; color: var(--accent); font-size: 2.6rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+  h3 { margin: 0; font-size: 1.42rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.012em; text-wrap: pretty; }
+  p { margin: 0.65rem 0; max-width: 42rem; }
+  .part > div > p:first-child { margin: 0 0 2rem; font-size: 1.18rem; }
+  .whole { white-space: nowrap; }
+  .meta { color: var(--quiet); }
+  .meta strong { color: var(--ink); }
+
+  article {
+    --rx: 0deg;
+    --ry: 0deg;
+    margin-top: 1.75rem;
+    padding: clamp(1.25rem, 4vw, 2.1rem);
+    border-radius: 2rem;
+    transform-origin: 50% 0;
+    transition: transform 0.7s var(--ease), box-shadow 0.6s var(--ease);
+  }
+  article:first-child { margin-top: 0; }
+  /* Reaches a little past the text, so the mask that fades covered text doesn't trim button shadows. */
+  .inner { position: relative; margin: -1rem -1.25rem; padding: 1rem 1.25rem; }
+  .inner > :last-child, .split > :last-child { margin-bottom: 0; }
+  /* In a flex column, margins add up instead of merging. The script relies on that. */
+  .stacked { display: flex; flex-direction: column; }
+  .stacked article { position: sticky; }
+  .stacked .inner {
+    -webkit-mask: linear-gradient(#000 calc(100% - 36px), transparent) no-repeat;
+    mask: linear-gradient(#000 calc(100% - 36px), transparent) no-repeat;
+    mask-size: 100% calc(100% + 36px);
+  }
+  .stacked::after { content: ''; height: 14svh; }
+
+  table { width: 100%; max-width: 42rem; margin: 1.5rem 0; border-collapse: collapse; }
+  caption { padding-bottom: 0.5rem; color: var(--quiet); text-align: left; }
+  th, td { padding: 0.5rem 0; border-top: 1px solid var(--line); }
+  th { font-weight: 400; text-align: left; }
+  td, thead th + th { padding-left: 1rem; text-align: right; font-variant-numeric: tabular-nums; }
+  thead th { border: 0; color: var(--quiet); }
+  td:last-child { color: var(--accent); font-family: var(--font-display); font-weight: 700; }
+
+  dl { margin: 1.25rem 0 0; }
+  dl div + div { margin-top: 1rem; }
+  dt { font-weight: 600; }
+  dd { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 0; }
+  .chip {
+    padding: 0.22rem 0.85rem;
+    border-radius: 999px;
+    box-shadow: 0 0.5rem 1rem -0.6rem var(--shadow-2), inset 1px 1px 1px var(--shine);
+    font-size: 0.98rem;
+    cursor: default;
+    transition: transform 0.6s var(--spring);
+  }
+  .chip:hover { transform: translateY(-2px) scale(1.05); }
+
+  /* Phones: keep the whole intro, cell included, on one screen. */
+  @media (max-width: 40rem) {
+    .intro { padding-top: 5.25rem; }
+    .lead { margin: 0.75rem 0; font-size: 1.08rem; }
+    .intro .actions { gap: 0.5rem; margin-top: 1rem; }
+    .intro .button { padding: 0.45rem 0.85rem; font-size: 0.94rem; }
+    article { border-radius: 1.6rem; }
+  }
+  @media (max-width: 27rem) {
+    nav a { padding-inline: 0.45rem; font-size: 0.9rem; }
+    .theme { width: 2rem; height: 2rem; margin-left: 0; }
+  }
+  @media (max-width: 22rem) {
+    nav a { padding-inline: 0.32rem; font-size: 0.82rem; }
+  }
+
   @media (min-width: 60rem) {
     .intro { grid-template-columns: 1fr 36rem; align-items: center; }
+    h1 { font-size: 6.6rem; line-height: 0.9; }
+    h1 span { display: block; }
+    .part { display: grid; grid-template-columns: 14rem 1fr; gap: 4rem; }
+    h2 { position: sticky; top: 7.25rem; align-self: start; }
+    .split { display: grid; grid-template-columns: 1fr 1.05fr; grid-template-rows: auto auto 1fr; column-gap: 2.5rem; }
+    .split p { margin-bottom: 0; }
+    .split > p:not(.actions) + table + p { grid-row: 2 / 4; }
+    .split table { grid-column: 2; grid-row: 1 / 3; margin: 0.65rem 0 0; }
+    .split .actions { grid-column: 2; }
+    .meta { max-width: none; }
+    dl div { display: grid; grid-template-columns: 10rem 1fr; align-items: baseline; }
+    dd { margin: 0; }
   }
-  /* Extra scroll distance that opens the cell while the intro stays in place. */
+
+  /* Visitors who ask for less transparency get solid surfaces. */
+  @media (prefers-reduced-transparency: reduce) {
+    nav, article, .button:not(.solid), .chip { background: light-dark(#f8efee, #313244); backdrop-filter: none; }
+    .orbs { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .button, .chip, article, .marker, .theme, .theme * { transition: none; }
+    .button:hover, .button:active, .chip:hover { transform: none; }
+  }
   @media (prefers-reduced-motion: no-preference) {
+    article:hover { transform: perspective(70rem) rotateX(var(--rx)) rotateY(var(--ry)); }
+
+    /* On load, the intro text settles in line by line. */
+    .intro > div > * { animation: settle 0.9s var(--ease) both; }
+    .intro > div > :nth-child(2) { animation-delay: 0.08s; }
+    .intro > div > :nth-child(3) { animation-delay: 0.16s; }
+  }
+  /* Extra scroll distance that opens the cell while the intro stays in place. Short screens can't fit the intro, so there
+     the cell simply stays open. The inset stops scroll-padding from shifting the start. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
     @supports (animation-timeline: view()) {
-      .track { height: 180svh; view-timeline: --cell; }
+      .track { height: 180svh; view-timeline-name: --cell; view-timeline-inset: 0px; }
       .intro { position: sticky; top: 0; }
     }
+  }
+  @keyframes settle {
+    from { opacity: 0; translate: 0 1.5rem; }
+    to { opacity: 1; translate: 0 0; }
   }
 </style>
