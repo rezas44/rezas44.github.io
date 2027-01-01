@@ -8,9 +8,9 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/funnel-display": "^5.3.1",
-    "@fontsource-variable/funnel-sans": "^5.3.1",
-    "astro": "^7.5.3"
+    "@fontsource-variable/funnel-display": "^6.0.0",
+    "@fontsource-variable/funnel-sans": "^6.0.0",
+    "astro": "^7.5.4"
   },
   "overrides": {
     "svgo": {
